@@ -12,4 +12,6 @@ public interface TodoMapper {
     void insert(Todo todo);
 
     Todo findById(Long id);
+
+    void update(Todo todo);
 }
