@@ -3,6 +3,7 @@
 <mapper namespace="com.example.todoapp.TodoMapper">
     <select id="findAll" resultType="com.example.todoapp.Todo">
         SELECT id, title, detail, category, priority, due_date, completed, created_at, updated_at
+        <!-- ★FROM：どのテーブルからデータを取ってくるか（ここでは todos テーブル） -->
         FROM todos
         ORDER BY due_date ASC
     </select>
@@ -12,6 +13,7 @@
     </insert>
     <select id="findById" resultType="com.example.todoapp.Todo">
         SELECT id, title, detail, category, priority, due_date, completed, created_at, updated_at
+        <!-- ★FROM：todos テーブルから取ってくる -->
         FROM todos
         WHERE id = #{id}
     </select>
@@ -25,4 +27,14 @@
             completed = #{completed}
         WHERE id = #{id}
     </update>
+
+    <!-- ============================================================ -->
+    <!-- ★DELETE（削除）：指定した id の行を todos テーブルから消す       -->
+    <!--   DELETE FROM テーブル名 … 「どのテーブルから消すか」を FROM で指定 -->
+    <!--   WHERE id = …          … 「どの行を消すか」を指定（無いと全件消える！） -->
+    <!-- ============================================================ -->
+    <delete id="deleteById">
+        DELETE FROM todos
+        WHERE id = #{id}
+    </delete>
 </mapper>
