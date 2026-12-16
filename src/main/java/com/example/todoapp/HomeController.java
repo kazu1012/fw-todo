@@ -1,7 +1,10 @@
 package com.example.todoapp;
 
+import jakarta.validation.Valid;
+
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -36,7 +39,11 @@ public class HomeController {
     }
 
     @PostMapping("/todos/confirm")
-    public String confirm(@ModelAttribute Todo todo) {
+    public String confirm(@Valid @ModelAttribute Todo todo,
+                          BindingResult result) {
+        if (result.hasErrors()) {
+            return "create";
+        }
         return "create-confirm";
     }
 
@@ -64,8 +71,13 @@ public class HomeController {
     }
 
     @PostMapping("/todos/{id}/confirm")
-    public String editConfirm(@PathVariable("id") Long id, @ModelAttribute Todo todo) {
+    public String editConfirm(@PathVariable("id") Long id,
+                              @Valid @ModelAttribute Todo todo,
+                              BindingResult result) {
         todo.setId(id);
+        if (result.hasErrors()) {
+            return "edit";
+        }
         return "edit-confirm";
     }
 

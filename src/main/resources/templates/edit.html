@@ -8,15 +8,21 @@
 <body>
 <div class="container">
     <h1 class="page-title">編集</h1>
+
     <form th:action="@{/todos/{id}/confirm(id=${todo.id})}" th:object="${todo}" method="post">
+
         <div class="form-row">
             <label class="form-label" for="title">やること</label>
             <input class="form-input" type="text" th:field="*{title}">
+            <span class="error" th:errors="*{title}"></span>
         </div>
+
         <div class="form-row">
             <label class="form-label" for="detail">メモ</label>
             <input class="form-input" type="text" th:field="*{detail}">
+            <span class="error" th:errors="*{detail}"></span>
         </div>
+
         <div class="form-row">
             <label class="form-label" for="category">ジャンル</label>
             <select class="form-input" th:field="*{category}">
@@ -27,7 +33,9 @@
                 <option value="資格">資格</option>
                 <option value="就職活動">就職活動</option>
             </select>
+            <span class="error" th:errors="*{category}"></span>
         </div>
+
         <div class="form-row">
             <label class="form-label" for="priority">優先度</label>
             <select class="form-input" th:field="*{priority}">
@@ -36,16 +44,20 @@
                 <option value="2">中</option>
                 <option value="3">低</option>
             </select>
+            <span class="error" th:errors="*{priority}"></span>
         </div>
+
         <div class="form-row">
             <label class="form-label" for="dueDate">期限</label>
             <input class="form-input" type="date" th:field="*{dueDate}">
         </div>
+
         <div class="form-row">
             <label class="form-label">
                 <input type="checkbox" th:field="*{completed}"> 完了
             </label>
         </div>
+
         <button class="btn" type="submit">確認する</button>
         <a class="btn sub" th:href="@{/todos}">一覧へ</a>
     </form>
