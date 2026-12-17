@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>Todoアプリ テスト仕様書</title>
+<style>
+* {
+    box-sizing: border-box;
+}
+body {
+    font-family: sans-serif;
+    margin: 20px;
+    color: #334155;
+    font-size: 13px;
+}
+h1 {
+    font-size: 24px;
+}
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+button {
+    background: #334155;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    padding: 12px 24px;
+    cursor: pointer;
+}
+table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+th, td {
+    border: 1px solid #94a3b8;
+    padding: 6px;
+    overflow-wrap: anywhere;
+    vertical-align: top;
+}
+th {
+    background: #e2e8f0;
+}
+textarea {
+    width: 100%;
+    min-height: 50px;
+    font-size: 13px;
+    resize: vertical;
+}
+.section {
+    background: #334155;
+    color: white;
+    font-weight: bold;
+}
+.summary {
+    display: flex;
+    gap: 24px;
+    padding: 14px;
+    background: #f1f5f9;
+    margin-bottom: 16px;
+    font-weight: bold;
+    flex-wrap: wrap;
+}
+.ok {
+    color: #15803d;
+}
+.ng {
+    color: #b91c1c;
+}
+label {
+    white-space: nowrap;
+}
+progress {
+    width: 100%;
+    height: 18px;
+    margin-bottom: 16px;
+}
+.print-note {
+    display: none;
+}
+@media print {
+    @page {
+        size: A4 landscape;
+        margin: 10mm;
+    }
+    button {
+        display: none;
+    }
+    body {
+        margin: 0;
+        font-size: 10px;
+    }
+    tr {
+        break-inside: avoid;
+    }
+    thead {
+        display: table-header-group;
+    }
+    textarea {
+        display: none;
+    }
+    .print-note {
+        display: block;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    }
+    .section {
+        background: #e2e8f0;
+        color: black;
+    }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+    <h1>Todoアプリ テスト仕様書</h1>
+    <button onclick="window.print()">PDFで保存</button>
+</div>
+
+<p>フレームワーク演習18　仕様書照合・動作確認</p>
+
+<p>
+実施日 <input type="date">
+実施者 <input type="text">
+開始時の登録件数 <input type="number" min="0" style="width:70px"> 件
+</p>
+
+<div class="summary">
+    <span>全項目 <span id="total">0</span> 件</span>
+    <span class="ok">OK <span id="ok">0</span> 件</span>
+    <span class="ng">NG <span id="ng">0</span> 件</span>
+    <span>未実施 <span id="remaining">0</span> 件</span>
+    <span>進捗率 <span id="percent">0</span> %</span>
+</div>
+
+<progress id="progress" value="0" max="100"></progress>
+
+<table>
+<colgroup>
+    <col style="width:5%">
+    <col style="width:20%">
+    <col style="width:15%">
+    <col style="width:25%">
+    <col style="width:10%">
+    <col style="width:25%">
+</colgroup>
+<thead>
+<tr>
+    <th>番号</th>
+    <th>確かめること</th>
+    <th>入れる値</th>
+    <th>期待する結果</th>
+    <th>結果</th>
+    <th>備考 / NG</th>
+</tr>
+</thead>
+<tbody id="tests"></tbody>
+</table>
+
+<script>
+const tests = [
+["SECTION","1　一覧画面の確認（仕様書1・3・4）"],
+["一覧画面の表示","/todos","登録済みのやることが一覧表示される"],
+["一覧の列順","画面を確認","やること・ジャンル・優先度・期限・状態・操作の順に表示される"],
+["優先度の表示","優先度1・2・3","高・中・低と表示される"],
+["完了状態の表示","completed 1・0","完了・未完了と表示される"],
+["新規登録ボタン","新規登録を押す","/todos/new が開く"],
+
+["SECTION","2　新規登録と入力チェック（仕様書4・5-1）"],
+["登録画面の入力欄","登録画面を確認","やること・メモ・ジャンル・優先度・期限の5項目が表示される"],
+["初期選択状態","新規登録画面を開く","ジャンルと優先度が空欄で表示される"],
+["ジャンルの選択肢","ジャンル欄を開く","デザイン・マーケティング・プログラミング・資格・就職活動が表示される"],
+["一覧へ戻る","一覧へを押す","登録されずに一覧が表示される"],
+["やること未入力","新規登録を開き名前を空欄、資格・中で確認","やることを入力してくださいと表示される"],
+["半角空白","名前に半角空白3個","やることを入力してくださいと表示される"],
+["全角空白","名前に全角空白3個","やることを入力してくださいと表示される"],
+["名前の文字数超過","名前に256文字","やることは255文字以内で入力してくださいと表示される"],
+["メモの文字数超過","名前はテスト、メモに256文字","メモは255文字以内で入力してくださいと表示される"],
+["ジャンル未選択","名前はテスト、メモ空欄、ジャンル未選択、優先度中","ジャンルを選んでくださいと表示される"],
+["優先度未選択","名前はテスト、資格、優先度未選択","優先度を選んでくださいと表示される"],
+["文字数の上限","名前とメモに各255文字、資格・中","登録確認画面に進み入力した文字が表示される"],
+["書き直し","書き直すを押す","入力した値が残った状態で登録画面に戻る"],
+["任意項目の空欄","名前は演習18確認用、資格・中、メモと期限は空欄","確認画面でメモと期限に（入力なし）と表示される"],
+["登録内容の修正","書き直すを押し期限を2027-01-20に設定して確認","/todos/confirm に5項目が文字で表示される"],
+["新規登録の実行","登録するを押す","一覧に演習18確認用が1件追加され登録しましたと表示される"],
+["登録直後の状態","追加された行を確認","状態が未完了と表示される"],
+
+["SECTION","3　編集機能（仕様書3・4・5）"],
+["編集画面の表示","演習18確認用の編集を押す","/todos/{id}/edit に登録済みの値と完了欄が表示される"],
+["編集の取り消し","名前を変更して一覧へを押す","変更前の名前が一覧に表示される"],
+["編集時の入力チェック","再度編集し名前を空欄で確認","やることを入力してくださいと表示される"],
+["編集確認画面","名前を演習18変更済、完了を選んで確認","/todos/{id}/confirm に変更内容が表示される"],
+["編集の書き直し","書き直すを押す","変更内容を保持して編集画面に戻る"],
+["編集の保存","確認する、保存するを押す","一覧に演習18変更済と完了が表示され保存しましたと表示される"],
+
+["SECTION","4　検索と並び替え（仕様書5-4）"],
+["初期の並び順","/todos を開く","期限が近い順に表示される"],
+["部分一致検索","名前に演習18","演習18を含む行だけが表示される"],
+["ジャンル検索","名前を空欄、資格を選択","資格の行だけが表示される"],
+["複合検索","演習18・資格","両方の条件を満たす行だけが表示される"],
+["検索条件のURL","アドレス欄を確認","keywordとcategoryとorderが付いている"],
+["検索結果0件","存在しない名前を入力","まだ1件も登録されていませんと表示される"],
+["検索条件解除","名前を空欄、すべてを選択","登録済みの全件が表示される"],
+["期限の降順","期限が遠い順を押す","期限が遠い順に並ぶ"],
+["期限の昇順","期限が近い順を押す","期限が近い順に並ぶ"],
+["URLの再利用","絞り込み後のURLを開き直す","同じ検索条件と並び順の一覧が表示される"],
+
+["SECTION","5　存在しないID（仕様書5-2・5-3）"],
+["存在しない編集対象","未使用のIDで /todos/{id}/edit","一覧に戻り見つかりませんでしたと表示される"],
+["存在しない削除対象","未使用のIDで /todos/{id}/delete","一覧に戻り見つかりませんでしたと表示される"],
+
+["SECTION","6　データベース設計（仕様書2）"],
+["id","DBeaverで列を確認","BIGINT・必須・主キー・自動採番になっている"],
+["title","列の型と必須設定","VARCHAR(255)・NULL不可になっている"],
+["detail","列の型と必須設定","VARCHAR(255)・NULL可になっている"],
+["category","列の型と必須設定","VARCHAR(255)・NULL不可になっている"],
+["priority","列の型と初期値","INT・NULL不可・初期値2になっている"],
+["due_date","列の型と必須設定","DATE・NULL可になっている"],
+["completed","列の型と初期値","BOOLEAN相当のTINYINT(1)・NULL不可・初期値0になっている"],
+["created_at","列の型と自動設定","DATETIME・NULL不可で登録日時が自動設定される"],
+["updated_at","列の型と自動更新設定","DATETIME・NULL不可で更新日時が自動設定される"],
+
+["SECTION","7　画面デザイン（仕様書6）"],
+["共通CSS","6画面のHTMLを確認","6画面すべてが/css/style.cssを読み込んでいる"],
+["CSSファイル数","static/cssを確認","style.cssの1枚だけが使われている"],
+["入力エラーの表示","入力チェック時の表示を確認","入力欄の下に赤い太字で表示される"],
+
+["SECTION","8　実装対象外の確認（仕様書8）"],
+["ページネーション","一覧を確認","ページ分けの機能が設置されていない"],
+["削除の復元","画面の機能を確認","削除済みデータを復元する機能がない"],
+["完了日時","入力画面とDB設計を確認","完了日時を記録する専用項目がない"],
+["ログイン","アプリを開く","ログイン画面を経由せず利用できる"],
+["添付ファイル","登録・編集画面を確認","写真やファイルの添付欄がない"],
+
+["SECTION","9　削除と後片付け（仕様書3・4・5）"],
+["削除確認画面","演習18変更済の削除を押す","/todos/{id}/delete に名前・ジャンル・期限が表示される"],
+["削除の取り消し","やめるを押す","対象の行が残ったまま一覧に戻る"],
+["削除の実行","テストで追加した行の削除、消すを押す","対象行が消え削除しましたと表示される"],
+["操作ログの確認","ターミナルの登録・編集・削除記録を確認","各操作名とIDが記録され名前とメモの内容は記録されていない"],
+["開始時の状態に戻ったか","絞り込みを解除して一覧を確認","登録件数と既存データがテスト開始時と同じになっている"]
+];
+
+const tbody = document.getElementById("tests");
+let count = 0;
+
+tests.forEach(test => {
+
+    const tr = document.createElement("tr");
+
+    if (test[0] === "SECTION") {
+        const td = document.createElement("td");
+        td.colSpan = 6;
+        td.className = "section";
+        td.textContent = test[1];
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+        return;
+    }
+
+    count++;
+
+    const number = document.createElement("td");
+    number.textContent = count;
+    tr.appendChild(number);
+
+    test.forEach(value => {
+        const td = document.createElement("td");
+        td.textContent = value;
+        tr.appendChild(td);
+    });
+
+    const result = document.createElement("td");
+
+    result.innerHTML = `
+        <label class="ok">
+            <input type="radio"
+                   name="result${count}"
+                   value="OK">OK
+        </label>
+        <label class="ng">
+            <input type="radio"
+                   name="result${count}"
+                   value="NG">NG
+        </label>
+    `;
+
+    tr.appendChild(result);
+
+    const note = document.createElement("td");
+
+    note.innerHTML = `
+        <textarea placeholder="備考・不具合の内容"></textarea>
+        <div class="print-note"></div>
+    `;
+
+    tr.appendChild(note);
+    tbody.appendChild(tr);
+});
+
+function updateSummary() {
+
+    const ok = document.querySelectorAll(
+        'input[value="OK"]:checked'
+    ).length;
+
+    const ng = document.querySelectorAll(
+        'input[value="NG"]:checked'
+    ).length;
+
+    const remaining = count - ok - ng;
+
+    const percent = count > 0
+        ? Math.round((ok + ng) / count * 100)
+        : 0;
+
+    document.getElementById("total").textContent = count;
+    document.getElementById("ok").textContent = ok;
+    document.getElementById("ng").textContent = ng;
+
+    document.getElementById("remaining").textContent =
+        remaining;
+
+    document.getElementById("percent").textContent =
+        percent;
+
+    document.getElementById("progress").value =
+        percent;
+
+    document.querySelectorAll(
+        'input[type="radio"]:checked'
+    ).forEach(input => {
+
+        const row = input.closest("tr");
+
+        if (input.value === "OK") {
+            row.style.backgroundColor = "#e8f5e9";
+        } else {
+            row.style.backgroundColor = "#ffebee";
+        }
+    });
+}
+
+document.addEventListener("change", updateSummary);
+
+document.querySelectorAll("textarea").forEach(area => {
+
+    area.addEventListener("input", () => {
+        area.style.height = "auto";
+        area.style.height = area.scrollHeight + "px";
+        area.nextElementSibling.textContent = area.value;
+    });
+});
+
+window.addEventListener("beforeprint", () => {
+
+    document.querySelectorAll("textarea").forEach(area => {
+
+        area.nextElementSibling.textContent = area.value;
+    });
+});
+
+updateSummary();
+
+</script>
+</body>
+</html>
