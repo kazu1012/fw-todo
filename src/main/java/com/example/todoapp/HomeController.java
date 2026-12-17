@@ -17,10 +17,10 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @Controller
 public class HomeController {
 
-    private final TodoMapper todoMapper;
+    private final TodoService todoService;
 
-    public HomeController(TodoMapper todoMapper) {
-        this.todoMapper = todoMapper;
+    public HomeController(TodoService todoService) {
+        this.todoService = todoService;
     }
 
     // @GetMapping("URL") … そのURLを「開いた」とき（GET）にこのメソッドを動かす
@@ -50,7 +50,7 @@ public class HomeController {
         // 念のためのチェック：「desc」以外の変な値（例：?order=abc）が来たら "asc" にそろえる
         order = "desc".equals(order) ? "desc" : "asc";
 
-        model.addAttribute("todos", todoMapper.search(keyword, category, order));
+        model.addAttribute("todos", todoService.search(keyword, category, order));
         model.addAttribute("keyword", keyword);
         model.addAttribute("category", category);
         model.addAttribute("order", order);
@@ -88,7 +88,7 @@ public class HomeController {
     // 確認画面の「登録」ボタン：DBに保存して一覧へ
     @PostMapping("/todos")
     public String create(@ModelAttribute Todo todo, RedirectAttributes redirectAttributes) {
-        todoMapper.insert(todo);
+        todoService.create(todo);
         redirectAttributes.addFlashAttribute("message", "登録しました");
         return "redirect:/todos";
     }
@@ -99,7 +99,7 @@ public class HomeController {
     //   ※ @RequestParam は「?の後ろ」、@PathVariable は「URLの途中」
     @GetMapping("/todos/{id}/edit")
     public String edit(@PathVariable("id") Long id, Model model, RedirectAttributes redirectAttributes) {
-        Todo todo = todoMapper.findById(id);
+        Todo todo = todoService.findById(id);
         if (todo == null) {
             redirectAttributes.addFlashAttribute("message", "見つかりませんでした");
             return "redirect:/todos";
@@ -131,7 +131,7 @@ public class HomeController {
     @PostMapping("/todos/{id}")
     public String update(@PathVariable("id") Long id, @ModelAttribute Todo todo, RedirectAttributes redirectAttributes) {
         todo.setId(id);
-        todoMapper.update(todo);
+        todoService.update(todo);
         redirectAttributes.addFlashAttribute("message", "保存しました");
         return "redirect:/todos";
     }
@@ -139,7 +139,7 @@ public class HomeController {
     // 削除の確認画面を開く
     @GetMapping("/todos/{id}/delete")
     public String deleteConfirm(@PathVariable("id") Long id, Model model, RedirectAttributes redirectAttributes) {
-        Todo todo = todoMapper.findById(id);
+        Todo todo = todoService.findById(id);
         if (todo == null) {
             redirectAttributes.addFlashAttribute("message", "見つかりませんでした");
             return "redirect:/todos";
@@ -151,7 +151,7 @@ public class HomeController {
     // 削除の確認画面の「削除」ボタン：DBから消して一覧へ
     @PostMapping("/todos/{id}/delete")
     public String delete(@PathVariable("id") Long id, RedirectAttributes redirectAttributes) {
-        todoMapper.deleteById(id);
+        todoService.delete(id);
         redirectAttributes.addFlashAttribute("message", "削除しました");
         return "redirect:/todos";
     }
